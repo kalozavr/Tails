@@ -138,6 +138,8 @@ public class Volunteer : SoftDeletableEntity
         return UnitResult.Success<Error>();
     }
 
+    public const int FirstPetPosition = 1;
+
     public UnitResult<Error> AddPet(Pet pet)
     {
         if (pet is null)
@@ -146,8 +148,86 @@ public class Volunteer : SoftDeletableEntity
         if (_pets.Any(p => p.Id == pet.Id))
             return Error.Validation("volunteer.pet.duplicate", "This pet was already added");
 
+        var nextPosition = GetActivePets().Count + FirstPetPosition;
+        pet.SetPosition(nextPosition);
         _pets.Add(pet);
+
         return UnitResult.Success<Error>();
+    }
+
+    public UnitResult<Error> RemovePet(Guid petId)
+    {
+        var pet = _pets.FirstOrDefault(p => p.Id == petId && !p.IsDeleted);
+        if (pet is null)
+            return Error.NotFound("volunteer.pet.notfound", "Pet not found");
+
+        var deleteResult = pet.Delete();
+        if (deleteResult.IsFailure)
+            return deleteResult;
+
+        RecalculatePositions();
+        return UnitResult.Success<Error>();
+    }
+
+    public UnitResult<Error> MovePetPosition(Guid petId, int newPosition)
+    {
+        var activePets = GetActivePetsOrdered();
+        if (activePets.Count == 0)
+            return Error.Validation("volunteer.pets.empty", "Volunteer has no active pets");
+
+        if (newPosition < FirstPetPosition || newPosition > activePets.Count)
+            return Error.Validation("pet.position.invalid", "Pet position is out of range");
+
+        var pet = activePets.FirstOrDefault(p => p.Id == petId);
+        if (pet is null)
+            return Error.NotFound("volunteer.pet.notfound", "Pet not found");
+
+        var oldPosition = pet.Position;
+        if (oldPosition == newPosition)
+            return UnitResult.Success<Error>();
+
+        if (oldPosition < newPosition)
+        {
+            foreach (var otherPet in activePets.Where(p => p.Id != petId))
+            {
+                if (otherPet.Position > oldPosition && otherPet.Position <= newPosition)
+                    otherPet.SetPosition(otherPet.Position - 1);
+            }
+        }
+        else
+        {
+            foreach (var otherPet in activePets.Where(p => p.Id != petId))
+            {
+                if (otherPet.Position >= newPosition && otherPet.Position < oldPosition)
+                    otherPet.SetPosition(otherPet.Position + 1);
+            }
+        }
+
+        pet.SetPosition(newPosition);
+        return UnitResult.Success<Error>();
+    }
+
+    public UnitResult<Error> MovePetToStart(Guid petId) => MovePetPosition(petId, FirstPetPosition);
+
+    public UnitResult<Error> MovePetToEnd(Guid petId)
+    {
+        var count = GetActivePets().Count;
+        if (count == 0)
+            return Error.Validation("volunteer.pets.empty", "Volunteer has no active pets");
+
+        return MovePetPosition(petId, count);
+    }
+
+    private List<Pet> GetActivePets() => _pets.Where(p => !p.IsDeleted).ToList();
+
+    private List<Pet> GetActivePetsOrdered() =>
+        GetActivePets().OrderBy(p => p.Position).ToList();
+
+    private void RecalculatePositions()
+    {
+        var activePets = GetActivePetsOrdered();
+        for (var index = 0; index < activePets.Count; index++)
+            activePets[index].SetPosition(index + FirstPetPosition);
     }
 
     public override UnitResult<Error> Delete()

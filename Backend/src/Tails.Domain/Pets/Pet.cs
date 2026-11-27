@@ -34,6 +34,7 @@ namespace Tails.Domain.Pets
         public bool IsNeutered { get; private set; } = default;
         public DateTime DateOfBirth { get; private set; } = default;
         public bool IsVaccinated { get; private set; } = default;
+        public int Position { get; private set; }
         public IReadOnlyList<Requisite> Requisites => _requisites;
 
         private Pet(Guid id, string name, SpeciesBreed speciesBreed, PhoneNumber ownerPhoneNumber, Address address)
@@ -133,5 +134,7 @@ namespace Tails.Domain.Pets
 
             return UnitResult.Success<Error>();
         }
+
+        internal void SetPosition(int position) => Position = position;
     }
 }
