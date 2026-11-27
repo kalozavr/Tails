@@ -1,7 +1,9 @@
 using FluentValidation;
 using Serilog;
 using Tails.API.Middleware;
+using Tails.Application.Volunteers;
 using Tails.Infrastructure;
+using Tails.Infrastructure.Repositories;
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
@@ -19,7 +21,11 @@ try
     builder.Services.AddControllers();
     builder.Services.AddOpenApi();
 
-    builder.Services.AddScoped<ApplicationDbContext>();
+    builder.Services.AddDbContext<ApplicationDbContext>();
+    builder.Services.AddScoped<IVolunteersRepository, VolunteersRepository>();
+    builder.Services.AddScoped<UpdateVolunteerMainInfoHandler>();
+    builder.Services.AddScoped<UpdateVolunteerSocialNetworksHandler>();
+    builder.Services.AddScoped<UpdateVolunteerRequisitesHandler>();
     builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
     var app = builder.Build();

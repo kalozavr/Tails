@@ -23,6 +23,11 @@ public static class ResponseExtensions
             ? new OkObjectResult(Envelope.Ok(result.Value))
             : result.Error.ToResponse();
 
+    public static ActionResult ToResponse(this UnitResult<Error> result) =>
+        result.IsSuccess
+            ? new OkObjectResult(Envelope.Ok())
+            : result.Error.ToResponse();
+
     private static int GetStatusCode(ErrorType type) => type switch
     {
         ErrorType.Validation => StatusCodes.Status400BadRequest,

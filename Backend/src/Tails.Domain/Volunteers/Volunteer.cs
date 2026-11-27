@@ -20,6 +20,9 @@ public class Volunteer : Entity<Guid>
     public IReadOnlyList<Requisite> Requisites => _requisites;
     public IReadOnlyList<Pet> Pets => _pets;
 
+    // EF Core
+    private Volunteer() { }
+
     private Volunteer(Guid id, string fullName, string email, PhoneNumber phoneNumber, int experienceYears)
         : base(id)
     {
@@ -58,6 +61,58 @@ public class Volunteer : Entity<Guid>
         pets.Count(p => p.Status == PetStatus.NeedsHelp);
 
     public void UpdateDescription(string description) => Description = description;
+
+    public UnitResult<Error> UpdateMainInfo(
+        string fullName,
+        string email,
+        string description,
+        PhoneNumber phoneNumber,
+        int experienceYears)
+    {
+        if (string.IsNullOrWhiteSpace(fullName))
+            return Error.Validation("volunteer.fullname.empty", "Full name cannot be empty");
+
+        if (string.IsNullOrWhiteSpace(email) || !email.Contains('@'))
+            return Error.Validation("volunteer.email.invalid", "Email is invalid");
+
+        if (phoneNumber is null || string.IsNullOrWhiteSpace(phoneNumber.Value))
+            return Error.Validation("volunteer.phone.empty", "Phone number cannot be empty");
+
+        if (experienceYears < 0)
+            return Error.Validation("volunteer.experience.negative", "Experience cannot be negative");
+
+        FullName = fullName.Trim();
+        Email = email.Trim();
+        Description = description?.Trim() ?? string.Empty;
+        PhoneNumber = phoneNumber;
+        ExperienceYears = experienceYears;
+
+        return UnitResult.Success<Error>();
+    }
+
+    public UnitResult<Error> UpdateSocialNetworks(IEnumerable<SocialNetwork> socialNetworks)
+    {
+        var list = socialNetworks?.ToList() ?? [];
+
+        if (list.Count != list.Distinct().Count())
+            return Error.Validation("volunteer.socialnetwork.duplicate", "Duplicate social networks in the list");
+
+        _socialNetworks.Clear();
+        _socialNetworks.AddRange(list);
+        return UnitResult.Success<Error>();
+    }
+
+    public UnitResult<Error> UpdateRequisites(IEnumerable<Requisite> requisites)
+    {
+        var list = requisites?.ToList() ?? [];
+
+        if (list.Count != list.Distinct().Count())
+            return Error.Validation("volunteer.requisite.duplicate", "Duplicate requisites in the list");
+
+        _requisites.Clear();
+        _requisites.AddRange(list);
+        return UnitResult.Success<Error>();
+    }
 
     public UnitResult<Error> AddSocialNetwork(SocialNetwork socialNetwork)
     {
