@@ -6,7 +6,7 @@ using Tails.Domain.Shared;
 
 namespace Tails.Domain.Pets
 {
-    public class Pet : Entity<Guid>
+    public class Pet : SoftDeletableEntity
     {
         // EF Core
         private Pet() { }
@@ -123,6 +123,14 @@ namespace Tails.Domain.Pets
             }
 
             _requisites.Add(requisite);
+            return UnitResult.Success<Error>();
+        }
+
+        public UnitResult<Error> HardDelete()
+        {
+            if (!IsDeleted)
+                return Error.Validation("pet.harddelete.not.softdeleted", "Pet must be soft deleted before hard delete");
+
             return UnitResult.Success<Error>();
         }
     }

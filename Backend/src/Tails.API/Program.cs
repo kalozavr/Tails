@@ -1,6 +1,8 @@
 using FluentValidation;
 using Serilog;
 using Tails.API.Middleware;
+using Tails.API.BackgroundServices;
+using Tails.Application.Options;
 using Tails.Application.Volunteers;
 using Tails.Infrastructure;
 using Tails.Infrastructure.Repositories;
@@ -21,11 +23,19 @@ try
     builder.Services.AddControllers();
     builder.Services.AddOpenApi();
 
+    builder.Services.Configure<SoftDeleteOptions>(
+        builder.Configuration.GetSection(SoftDeleteOptions.SectionName));
+
     builder.Services.AddDbContext<ApplicationDbContext>();
     builder.Services.AddScoped<IVolunteersRepository, VolunteersRepository>();
+    builder.Services.AddScoped<ISoftDeleteCleanupRepository, SoftDeleteCleanupRepository>();
     builder.Services.AddScoped<UpdateVolunteerMainInfoHandler>();
     builder.Services.AddScoped<UpdateVolunteerSocialNetworksHandler>();
     builder.Services.AddScoped<UpdateVolunteerRequisitesHandler>();
+    builder.Services.AddScoped<DeleteVolunteerHandler>();
+    builder.Services.AddScoped<HardDeleteVolunteerHandler>();
+    builder.Services.AddScoped<ExpiredSoftDeleteCleanupHandler>();
+    builder.Services.AddHostedService<SoftDeletedEntitiesCleanupBackgroundService>();
     builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
     var app = builder.Build();

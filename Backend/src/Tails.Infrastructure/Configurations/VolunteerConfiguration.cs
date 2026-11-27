@@ -27,6 +27,8 @@ namespace Tails.Infrastructure.Configurations
 
             builder.Property(v => v.Description).HasMaxLength(2000).HasColumnName("description");
             builder.Property(v => v.ExperienceYears).HasColumnName("experience_years");
+            builder.Property(v => v.IsDeleted).HasColumnName("is_deleted");
+            builder.Property(v => v.DeletionDate).HasColumnName("deletion_date");
 
             // Collections of VOs become JSON columns
             builder.OwnsMany(v => v.SocialNetworks, b =>

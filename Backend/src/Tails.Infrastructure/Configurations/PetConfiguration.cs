@@ -24,6 +24,8 @@ public class PetConfiguration : IEntityTypeConfiguration<Pet>
         builder.Property(p => p.DateOfBirth).HasColumnName("date_of_birth");
         builder.Property(p => p.CreatedAt).HasColumnName("created_at");
         builder.Property(p => p.Status).HasConversion<string>().HasColumnName("status");
+        builder.Property(p => p.IsDeleted).HasColumnName("is_deleted");
+        builder.Property(p => p.DeletionDate).HasColumnName("deletion_date");
 
         // NEW: single-value VO, stored in one column
         builder.Property(p => p.OwnerPhoneNumber)

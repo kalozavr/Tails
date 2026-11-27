@@ -4,7 +4,7 @@ using Tails.Domain.Shared;
 
 namespace Tails.Domain.Volunteers;
 
-public class Volunteer : Entity<Guid>
+public class Volunteer : SoftDeletableEntity
 {
     private readonly List<SocialNetwork> _socialNetworks = [];
     private readonly List<Requisite> _requisites = [];
@@ -147,6 +147,46 @@ public class Volunteer : Entity<Guid>
             return Error.Validation("volunteer.pet.duplicate", "This pet was already added");
 
         _pets.Add(pet);
+        return UnitResult.Success<Error>();
+    }
+
+    public override UnitResult<Error> Delete()
+    {
+        var result = base.Delete();
+        if (result.IsFailure)
+            return result;
+
+        foreach (var pet in _pets.Where(p => !p.IsDeleted))
+        {
+            var petDeleteResult = pet.Delete();
+            if (petDeleteResult.IsFailure)
+                return petDeleteResult;
+        }
+
+        return UnitResult.Success<Error>();
+    }
+
+    public override UnitResult<Error> Restore()
+    {
+        var result = base.Restore();
+        if (result.IsFailure)
+            return result;
+
+        foreach (var pet in _pets.Where(p => p.IsDeleted))
+        {
+            var petRestoreResult = pet.Restore();
+            if (petRestoreResult.IsFailure)
+                return petRestoreResult;
+        }
+
+        return UnitResult.Success<Error>();
+    }
+
+    public UnitResult<Error> HardDelete()
+    {
+        if (!IsDeleted)
+            return Error.Validation("volunteer.harddelete.not.softdeleted", "Volunteer must be soft deleted before hard delete");
+
         return UnitResult.Success<Error>();
     }
 }

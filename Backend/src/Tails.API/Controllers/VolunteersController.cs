@@ -14,6 +14,7 @@ public class VolunteersController : ControllerBase
     private readonly UpdateVolunteerMainInfoHandler _updateMainInfoHandler;
     private readonly UpdateVolunteerSocialNetworksHandler _updateSocialNetworksHandler;
     private readonly UpdateVolunteerRequisitesHandler _updateRequisitesHandler;
+    private readonly DeleteVolunteerHandler _deleteVolunteerHandler;
     private readonly IValidator<UpdateVolunteerMainInfoRequest> _mainInfoValidator;
     private readonly IValidator<UpdateVolunteerSocialNetworksRequest> _socialNetworksValidator;
     private readonly IValidator<UpdateVolunteerRequisitesRequest> _requisitesValidator;
@@ -22,6 +23,7 @@ public class VolunteersController : ControllerBase
         UpdateVolunteerMainInfoHandler updateMainInfoHandler,
         UpdateVolunteerSocialNetworksHandler updateSocialNetworksHandler,
         UpdateVolunteerRequisitesHandler updateRequisitesHandler,
+        DeleteVolunteerHandler deleteVolunteerHandler,
         IValidator<UpdateVolunteerMainInfoRequest> mainInfoValidator,
         IValidator<UpdateVolunteerSocialNetworksRequest> socialNetworksValidator,
         IValidator<UpdateVolunteerRequisitesRequest> requisitesValidator)
@@ -29,6 +31,7 @@ public class VolunteersController : ControllerBase
         _updateMainInfoHandler = updateMainInfoHandler;
         _updateSocialNetworksHandler = updateSocialNetworksHandler;
         _updateRequisitesHandler = updateRequisitesHandler;
+        _deleteVolunteerHandler = deleteVolunteerHandler;
         _mainInfoValidator = mainInfoValidator;
         _socialNetworksValidator = socialNetworksValidator;
         _requisitesValidator = requisitesValidator;
@@ -88,6 +91,13 @@ public class VolunteersController : ControllerBase
             .ToList();
 
         var result = await _updateRequisitesHandler.HandleAsync(id, items, cancellationToken);
+        return result.ToResponse();
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<ActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await _deleteVolunteerHandler.HandleAsync(id, cancellationToken);
         return result.ToResponse();
     }
 }

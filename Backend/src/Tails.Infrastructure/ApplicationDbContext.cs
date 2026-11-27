@@ -10,6 +10,7 @@ namespace Tails.Infrastructure
     public class ApplicationDbContext(IConfiguration configuration) : DbContext
     {
         public DbSet<Volunteer> volunteers { get; set; }
+        public DbSet<Pet> pets { get; set; }
         public DbSet<Species> species { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
