@@ -26,6 +26,7 @@ public class PetConfiguration : IEntityTypeConfiguration<Pet>
         builder.Property(p => p.Status).HasConversion<string>().HasColumnName("status");
         builder.Property(p => p.IsDeleted).HasColumnName("is_deleted");
         builder.Property(p => p.DeletionDate).HasColumnName("deletion_date");
+        builder.Property(p => p.Position).HasColumnName("position");
 
         // NEW: single-value VO, stored in one column
         builder.Property(p => p.OwnerPhoneNumber)
@@ -54,6 +55,12 @@ public class PetConfiguration : IEntityTypeConfiguration<Pet>
             b.ToJson("requisites");
             b.Property(r => r.Name);
             b.Property(r => r.Description);
+        });
+
+        builder.OwnsMany(p => p.Photos, b =>
+        {
+            b.ToJson("photos");
+            b.Property(p => p.StorageKey);
         });
     }
 }

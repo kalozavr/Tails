@@ -14,6 +14,7 @@ namespace Tails.Domain.Pets
         public const int MaxNameLength = 100;
         public const int MaxDescriptionLength = 2000;
         private readonly List<Requisite> _requisites = [];
+        private readonly List<PetPhoto> _photos = [];
 
         // Required
         public string Name { get; private set; }
@@ -36,6 +37,7 @@ namespace Tails.Domain.Pets
         public bool IsVaccinated { get; private set; } = default;
         public int Position { get; private set; }
         public IReadOnlyList<Requisite> Requisites => _requisites;
+        public IReadOnlyList<PetPhoto> Photos => _photos;
 
         private Pet(Guid id, string name, SpeciesBreed speciesBreed, PhoneNumber ownerPhoneNumber, Address address)
         : base(id)
@@ -109,6 +111,8 @@ namespace Tails.Domain.Pets
 
         public void UpdateDescription(string description) => Description = description;
 
+        public void SetColor(string color) => Color = color ?? string.Empty;
+
         public void ChangeStatus(PetStatus status) => Status = status;
 
         public UnitResult<Error> AddRequisite(Requisite requisite)
@@ -124,6 +128,47 @@ namespace Tails.Domain.Pets
             }
 
             _requisites.Add(requisite);
+            return UnitResult.Success<Error>();
+        }
+
+        public UnitResult<Error> AddPhoto(PetPhoto photo)
+        {
+            if (photo is null)
+                return Error.Validation("pet.photo.null", "Photo cannot be null");
+
+            if (_photos.Any(p => p.StorageKey == photo.StorageKey))
+                return Error.Validation("pet.photo.duplicate", "This photo was already added");
+
+            _photos.Add(photo);
+            return UnitResult.Success<Error>();
+        }
+
+        public UnitResult<Error> RemovePhoto(string storageKey)
+        {
+            if (string.IsNullOrWhiteSpace(storageKey))
+                return Error.Validation("pet.photo.key.empty", "Photo storage key is required");
+
+            var photo = _photos.FirstOrDefault(p => p.StorageKey == storageKey);
+            if (photo is null)
+                return Error.NotFound("pet.photo.notfound", "Photo not found");
+
+            _photos.Remove(photo);
+            return UnitResult.Success<Error>();
+        }
+
+        public UnitResult<Error> RemovePhotos(IEnumerable<string> storageKeys)
+        {
+            var keys = storageKeys?.Distinct().ToList() ?? [];
+            if (keys.Count == 0)
+                return Error.Validation("pet.photo.keys.empty", "At least one photo key is required");
+
+            foreach (var key in keys)
+            {
+                var removeResult = RemovePhoto(key);
+                if (removeResult.IsFailure)
+                    return removeResult.Error;
+            }
+
             return UnitResult.Success<Error>();
         }
 

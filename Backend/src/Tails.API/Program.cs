@@ -3,6 +3,8 @@ using Serilog;
 using Tails.API.Middleware;
 using Tails.API.BackgroundServices;
 using Tails.Application.Options;
+using Tails.Application.Pets;
+using Tails.Application.Species;
 using Tails.Application.Volunteers;
 using Tails.Infrastructure;
 using Tails.Infrastructure.Files;
@@ -26,10 +28,16 @@ try
 
     builder.Services.Configure<SoftDeleteOptions>(
         builder.Configuration.GetSection(SoftDeleteOptions.SectionName));
+    builder.Services.Configure<PetPhotosOptions>(
+        builder.Configuration.GetSection(PetPhotosOptions.SectionName));
 
     builder.Services.AddMinioFileStorage(builder.Configuration);
     builder.Services.AddDbContext<ApplicationDbContext>();
     builder.Services.AddScoped<IVolunteersRepository, VolunteersRepository>();
+    builder.Services.AddScoped<ISpeciesRepository, SpeciesRepository>();
+    builder.Services.AddScoped<CreatePetHandler>();
+    builder.Services.AddScoped<UploadPetPhotosHandler>();
+    builder.Services.AddScoped<DeletePetPhotosHandler>();
     builder.Services.AddScoped<ISoftDeleteCleanupRepository, SoftDeleteCleanupRepository>();
     builder.Services.AddScoped<UpdateVolunteerMainInfoHandler>();
     builder.Services.AddScoped<UpdateVolunteerSocialNetworksHandler>();

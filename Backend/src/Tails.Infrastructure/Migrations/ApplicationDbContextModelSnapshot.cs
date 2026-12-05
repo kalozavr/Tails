@@ -86,6 +86,10 @@ namespace Tails.Infrastructure.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("owner_phone_number");
 
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text")
@@ -249,6 +253,28 @@ namespace Tails.Infrastructure.Migrations
                                 .HasForeignKey("PetId");
                         });
 
+                    b.OwnsMany("Tails.Domain.Pets.PetPhoto", "Photos", b1 =>
+                        {
+                            b1.Property<Guid>("PetId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("StorageKey")
+                                .IsRequired();
+
+                            b1.HasKey("PetId", "__synthesizedOrdinal");
+
+                            b1.ToTable("pets");
+
+                            b1
+                                .ToJson("photos")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PetId");
+                        });
+
                     b.OwnsOne("Tails.Domain.Pets.SpeciesBreed", "SpeciesBreed", b1 =>
                         {
                             b1.Property<Guid>("PetId")
@@ -269,6 +295,8 @@ namespace Tails.Infrastructure.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("PetId");
                         });
+
+                    b.Navigation("Photos");
 
                     b.Navigation("Requisites");
 
