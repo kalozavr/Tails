@@ -5,6 +5,7 @@ using Tails.API.BackgroundServices;
 using Tails.Application.Options;
 using Tails.Application.Volunteers;
 using Tails.Infrastructure;
+using Tails.Infrastructure.Files;
 using Tails.Infrastructure.Repositories;
 
 Log.Logger = new LoggerConfiguration()
@@ -26,6 +27,7 @@ try
     builder.Services.Configure<SoftDeleteOptions>(
         builder.Configuration.GetSection(SoftDeleteOptions.SectionName));
 
+    builder.Services.AddMinioFileStorage(builder.Configuration);
     builder.Services.AddDbContext<ApplicationDbContext>();
     builder.Services.AddScoped<IVolunteersRepository, VolunteersRepository>();
     builder.Services.AddScoped<ISoftDeleteCleanupRepository, SoftDeleteCleanupRepository>();
