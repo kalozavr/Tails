@@ -85,6 +85,35 @@ public class MinioProvider(
         return url;
     }
 
+    public async Task<IReadOnlyList<StoredFile>> ListFiles(
+        string bucketName,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(bucketName);
+
+        var bucketExists = await minioClient.BucketExistsAsync(
+            new BucketExistsArgs().WithBucket(bucketName),
+            cancellationToken);
+
+        if (!bucketExists)
+            return [];
+
+        var files = new List<StoredFile>();
+        var listArgs = new ListObjectsArgs()
+            .WithBucket(bucketName)
+            .WithRecursive(true);
+
+        await foreach (var item in minioClient.ListObjectsEnumAsync(listArgs, cancellationToken))
+        {
+            if (item.IsDir || string.IsNullOrWhiteSpace(item.Key))
+                continue;
+
+            files.Add(new StoredFile(item.Key, item.LastModifiedDateTime));
+        }
+
+        return files;
+    }
+
     private async Task EnsureBucketExistsAsync(string bucketName, CancellationToken cancellationToken)
     {
         var bucketExistsArgs = new BucketExistsArgs().WithBucket(bucketName);

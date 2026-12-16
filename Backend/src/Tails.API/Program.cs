@@ -41,6 +41,9 @@ try
     builder.Services.AddScoped<MovePetPositionHandler>();
     builder.Services.AddScoped<MovePetToStartHandler>();
     builder.Services.AddScoped<MovePetToEndHandler>();
+    builder.Services.AddScoped<IPetPhotosRepository, PetPhotosRepository>();
+    builder.Services.AddScoped<CleanUnusedPetPhotosHandler>();
+    builder.Services.AddHostedService<UnusedPetPhotosCleanupBackgroundService>();
     builder.Services.AddScoped<ISoftDeleteCleanupRepository, SoftDeleteCleanupRepository>();
     builder.Services.AddScoped<UpdateVolunteerMainInfoHandler>();
     builder.Services.AddScoped<UpdateVolunteerSocialNetworksHandler>();
