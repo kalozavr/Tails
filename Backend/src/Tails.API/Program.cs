@@ -38,6 +38,9 @@ try
     builder.Services.AddScoped<CreatePetHandler>();
     builder.Services.AddScoped<UploadPetPhotosHandler>();
     builder.Services.AddScoped<DeletePetPhotosHandler>();
+    builder.Services.AddScoped<MovePetPositionHandler>();
+    builder.Services.AddScoped<MovePetToStartHandler>();
+    builder.Services.AddScoped<MovePetToEndHandler>();
     builder.Services.AddScoped<ISoftDeleteCleanupRepository, SoftDeleteCleanupRepository>();
     builder.Services.AddScoped<UpdateVolunteerMainInfoHandler>();
     builder.Services.AddScoped<UpdateVolunteerSocialNetworksHandler>();

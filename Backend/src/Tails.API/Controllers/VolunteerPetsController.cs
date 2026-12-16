@@ -15,18 +15,30 @@ public class VolunteerPetsController : ControllerBase
     private readonly CreatePetHandler _createPetHandler;
     private readonly UploadPetPhotosHandler _uploadPetPhotosHandler;
     private readonly DeletePetPhotosHandler _deletePetPhotosHandler;
+    private readonly MovePetPositionHandler _movePetPositionHandler;
+    private readonly MovePetToStartHandler _movePetToStartHandler;
+    private readonly MovePetToEndHandler _movePetToEndHandler;
     private readonly IValidator<CreatePetRequest> _createPetValidator;
+    private readonly IValidator<MovePetPositionRequest> _movePetPositionValidator;
 
     public VolunteerPetsController(
         CreatePetHandler createPetHandler,
         UploadPetPhotosHandler uploadPetPhotosHandler,
         DeletePetPhotosHandler deletePetPhotosHandler,
-        IValidator<CreatePetRequest> createPetValidator)
+        MovePetPositionHandler movePetPositionHandler,
+        MovePetToStartHandler movePetToStartHandler,
+        MovePetToEndHandler movePetToEndHandler,
+        IValidator<CreatePetRequest> createPetValidator,
+        IValidator<MovePetPositionRequest> movePetPositionValidator)
     {
         _createPetHandler = createPetHandler;
         _uploadPetPhotosHandler = uploadPetPhotosHandler;
         _deletePetPhotosHandler = deletePetPhotosHandler;
+        _movePetPositionHandler = movePetPositionHandler;
+        _movePetToStartHandler = movePetToStartHandler;
+        _movePetToEndHandler = movePetToEndHandler;
         _createPetValidator = createPetValidator;
+        _movePetPositionValidator = movePetPositionValidator;
     }
 
     [HttpPost]
@@ -117,6 +129,46 @@ public class VolunteerPetsController : ControllerBase
             request.StorageKeys,
             cancellationToken);
 
+        return result.ToResponse();
+    }
+
+    [HttpPut("{petId:guid}/position")]
+    public async Task<ActionResult> MovePosition(
+        Guid volunteerId,
+        Guid petId,
+        [FromBody] MovePetPositionRequest request,
+        CancellationToken cancellationToken)
+    {
+        var validation = await _movePetPositionValidator.ValidateAsync(request, cancellationToken);
+        if (!validation.IsValid)
+            return validation.ToErrors().ToResponse();
+
+        var result = await _movePetPositionHandler.HandleAsync(
+            volunteerId,
+            petId,
+            request.Position,
+            cancellationToken);
+
+        return result.ToResponse();
+    }
+
+    [HttpPut("{petId:guid}/position/start")]
+    public async Task<ActionResult> MoveToStart(
+        Guid volunteerId,
+        Guid petId,
+        CancellationToken cancellationToken)
+    {
+        var result = await _movePetToStartHandler.HandleAsync(volunteerId, petId, cancellationToken);
+        return result.ToResponse();
+    }
+
+    [HttpPut("{petId:guid}/position/end")]
+    public async Task<ActionResult> MoveToEnd(
+        Guid volunteerId,
+        Guid petId,
+        CancellationToken cancellationToken)
+    {
+        var result = await _movePetToEndHandler.HandleAsync(volunteerId, petId, cancellationToken);
         return result.ToResponse();
     }
 }
