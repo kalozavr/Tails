@@ -3,6 +3,7 @@ using Tails.Domain.Pets;
 namespace Tails.Application.Pets;
 
 public record CreatePetCommand(
+    Guid VolunteerId,
     Guid PetId,
     string Name,
     Guid SpeciesId,

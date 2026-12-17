@@ -17,24 +17,24 @@ public class DeletePetPhotosHandler(
     private readonly PetPhotosOptions _options = petPhotosOptions.Value;
 
     public async Task<UnitResult<Error>> HandleAsync(
-        Guid volunteerId,
-        Guid petId,
-        IReadOnlyList<string> storageKeys,
+        DeletePetPhotosCommand command,
         CancellationToken cancellationToken = default)
     {
-        var volunteer = await volunteersRepository.GetByIdWithPetsAsync(volunteerId, cancellationToken: cancellationToken);
+        var volunteer = await volunteersRepository.GetByIdWithPetsAsync(
+            command.VolunteerId,
+            cancellationToken: cancellationToken);
         if (volunteer is null)
             return Error.NotFound("volunteer.notfound", "Volunteer not found");
 
-        var pet = volunteer.Pets.FirstOrDefault(p => p.Id == petId && !p.IsDeleted);
+        var pet = volunteer.Pets.FirstOrDefault(p => p.Id == command.PetId && !p.IsDeleted);
         if (pet is null)
             return Error.NotFound("pet.notfound", "Pet not found");
 
-        var removeResult = pet.RemovePhotos(storageKeys);
+        var removeResult = pet.RemovePhotos(command.StorageKeys);
         if (removeResult.IsFailure)
             return removeResult.Error;
 
-        foreach (var storageKey in storageKeys)
+        foreach (var storageKey in command.StorageKeys)
         {
             await filesProvider.DeleteFile(_options.BucketName, storageKey, cancellationToken);
         }
@@ -43,9 +43,9 @@ public class DeletePetPhotosHandler(
 
         logger.LogInformation(
             "Deleted {PhotosCount} photos for pet {PetId} of volunteer {VolunteerId}",
-            storageKeys.Count,
-            petId,
-            volunteerId);
+            command.StorageKeys.Count,
+            command.PetId,
+            command.VolunteerId);
 
         return UnitResult.Success<Error>();
     }

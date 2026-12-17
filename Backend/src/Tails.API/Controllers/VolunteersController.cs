@@ -47,14 +47,7 @@ public class VolunteersController : ControllerBase
         if (!validation.IsValid)
             return validation.ToErrors().ToResponse();
 
-        var command = new UpdateVolunteerMainInfoCommand(
-            request.FullName,
-            request.Email,
-            request.Description,
-            request.PhoneNumber,
-            request.ExperienceYears);
-
-        var result = await _updateMainInfoHandler.HandleAsync(id, command, cancellationToken);
+        var result = await _updateMainInfoHandler.HandleAsync(request.ToCommand(id), cancellationToken);
         return result.ToResponse();
     }
 
@@ -68,11 +61,7 @@ public class VolunteersController : ControllerBase
         if (!validation.IsValid)
             return validation.ToErrors().ToResponse();
 
-        var items = (request.SocialNetworks ?? [])
-            .Select(n => new SocialNetworkItem(n.Name, n.Link))
-            .ToList();
-
-        var result = await _updateSocialNetworksHandler.HandleAsync(id, items, cancellationToken);
+        var result = await _updateSocialNetworksHandler.HandleAsync(request.ToCommand(id), cancellationToken);
         return result.ToResponse();
     }
 
@@ -86,18 +75,14 @@ public class VolunteersController : ControllerBase
         if (!validation.IsValid)
             return validation.ToErrors().ToResponse();
 
-        var items = (request.Requisites ?? [])
-            .Select(r => new RequisiteItem(r.Name, r.Description))
-            .ToList();
-
-        var result = await _updateRequisitesHandler.HandleAsync(id, items, cancellationToken);
+        var result = await _updateRequisitesHandler.HandleAsync(request.ToCommand(id), cancellationToken);
         return result.ToResponse();
     }
 
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        var result = await _deleteVolunteerHandler.HandleAsync(id, cancellationToken);
+        var result = await _deleteVolunteerHandler.HandleAsync(new DeleteVolunteerRequest(id).ToCommand(), cancellationToken);
         return result.ToResponse();
     }
 }

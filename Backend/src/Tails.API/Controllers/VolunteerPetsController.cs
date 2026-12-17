@@ -51,27 +51,7 @@ public class VolunteerPetsController : ControllerBase
         if (!validation.IsValid)
             return validation.ToErrors().ToResponse();
 
-        var command = new CreatePetCommand(
-            Guid.NewGuid(),
-            request.Name,
-            request.SpeciesId,
-            request.BreedId,
-            request.OwnerPhoneNumber,
-            request.AddressCity,
-            request.AddressStreet,
-            request.AddressHouse,
-            request.Description,
-            request.Color,
-            request.HealthInfo,
-            request.Weight,
-            request.Height,
-            request.DateOfBirth,
-            request.IsNeutered,
-            request.IsVaccinated,
-            request.Status,
-            (request.Requisites ?? []).Select(r => new RequisiteItemDto(r.Name, r.Description)).ToList());
-
-        var result = await _createPetHandler.HandleAsync(volunteerId, command, cancellationToken);
+        var result = await _createPetHandler.HandleAsync(request.ToCommand(volunteerId), cancellationToken);
         return result.ToResponse();
     }
 
@@ -86,30 +66,17 @@ public class VolunteerPetsController : ControllerBase
         if (files is null || files.Count == 0)
             return Error.Validation("pet.photos.empty", "At least one photo is required").ToResponse();
 
-        var uploadItems = new List<PetPhotoUploadItem>(files.Count);
-        var streams = new List<Stream>(files.Count);
-
-        foreach (var file in files)
-        {
-            var stream = file.OpenReadStream();
-            streams.Add(stream);
-            uploadItems.Add(new PetPhotoUploadItem(stream, file.FileName));
-        }
+        var command = new UploadPetPhotosRequest(volunteerId, petId, files).ToCommand();
 
         try
         {
-            var result = await _uploadPetPhotosHandler.HandleAsync(
-                volunteerId,
-                petId,
-                uploadItems,
-                cancellationToken);
-
+            var result = await _uploadPetPhotosHandler.HandleAsync(command, cancellationToken);
             return result.ToResponse();
         }
         finally
         {
-            foreach (var stream in streams)
-                await stream.DisposeAsync();
+            foreach (var file in command.Files)
+                await file.Content.DisposeAsync();
         }
     }
 
@@ -124,9 +91,7 @@ public class VolunteerPetsController : ControllerBase
             return Error.Validation("pet.photo.keys.empty", "At least one photo key is required").ToResponse();
 
         var result = await _deletePetPhotosHandler.HandleAsync(
-            volunteerId,
-            petId,
-            request.StorageKeys,
+            request.ToCommand(volunteerId, petId),
             cancellationToken);
 
         return result.ToResponse();
@@ -144,9 +109,7 @@ public class VolunteerPetsController : ControllerBase
             return validation.ToErrors().ToResponse();
 
         var result = await _movePetPositionHandler.HandleAsync(
-            volunteerId,
-            petId,
-            request.Position,
+            request.ToCommand(volunteerId, petId),
             cancellationToken);
 
         return result.ToResponse();
@@ -158,7 +121,9 @@ public class VolunteerPetsController : ControllerBase
         Guid petId,
         CancellationToken cancellationToken)
     {
-        var result = await _movePetToStartHandler.HandleAsync(volunteerId, petId, cancellationToken);
+        var result = await _movePetToStartHandler.HandleAsync(
+            new MovePetToStartRequest(volunteerId, petId).ToCommand(),
+            cancellationToken);
         return result.ToResponse();
     }
 
@@ -168,7 +133,9 @@ public class VolunteerPetsController : ControllerBase
         Guid petId,
         CancellationToken cancellationToken)
     {
-        var result = await _movePetToEndHandler.HandleAsync(volunteerId, petId, cancellationToken);
+        var result = await _movePetToEndHandler.HandleAsync(
+            new MovePetToEndRequest(volunteerId, petId).ToCommand(),
+            cancellationToken);
         return result.ToResponse();
     }
 }

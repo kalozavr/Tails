@@ -10,19 +10,17 @@ public class MovePetPositionHandler(
     ILogger<MovePetPositionHandler> logger)
 {
     public async Task<UnitResult<Error>> HandleAsync(
-        Guid volunteerId,
-        Guid petId,
-        int newPosition,
+        MovePetPositionCommand command,
         CancellationToken cancellationToken = default)
     {
         var volunteer = await volunteersRepository.GetByIdWithPetsAsync(
-            volunteerId,
+            command.VolunteerId,
             cancellationToken: cancellationToken);
 
         if (volunteer is null)
             return Error.NotFound("volunteer.notfound", "Volunteer not found");
 
-        var moveResult = volunteer.MovePetPosition(petId, newPosition);
+        var moveResult = volunteer.MovePetPosition(command.PetId, command.Position);
         if (moveResult.IsFailure)
             return moveResult.Error;
 
@@ -30,9 +28,9 @@ public class MovePetPositionHandler(
 
         logger.LogInformation(
             "Pet {PetId} of volunteer {VolunteerId} was moved to position {Position}",
-            petId,
-            volunteerId,
-            newPosition);
+            command.PetId,
+            command.VolunteerId,
+            command.Position);
 
         return UnitResult.Success<Error>();
     }

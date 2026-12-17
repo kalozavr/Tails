@@ -9,16 +9,15 @@ public class UpdateVolunteerSocialNetworksHandler(
     ILogger<UpdateVolunteerSocialNetworksHandler> logger)
 {
     public async Task<UnitResult<Error>> HandleAsync(
-        Guid volunteerId,
-        IReadOnlyList<SocialNetworkItem> socialNetworks,
+        UpdateVolunteerSocialNetworksCommand command,
         CancellationToken cancellationToken = default)
     {
-        var volunteer = await volunteersRepository.GetByIdAsync(volunteerId, cancellationToken);
+        var volunteer = await volunteersRepository.GetByIdAsync(command.VolunteerId, cancellationToken);
         if (volunteer is null)
             return Error.NotFound("volunteer.notfound", "Volunteer not found");
 
         var networks = new List<SocialNetwork>();
-        foreach (var item in socialNetworks)
+        foreach (var item in command.SocialNetworks)
         {
             var created = SocialNetwork.Create(item.Name, item.Link);
             if (created.IsFailure)
@@ -35,7 +34,7 @@ public class UpdateVolunteerSocialNetworksHandler(
 
         logger.LogInformation(
             "Volunteer {VolunteerId} social networks were updated successfully",
-            volunteerId);
+            command.VolunteerId);
 
         return UnitResult.Success<Error>();
     }

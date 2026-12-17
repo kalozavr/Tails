@@ -1,3 +1,5 @@
+using Tails.Application.Volunteers;
+
 namespace Tails.API.Contracts;
 
 public record UpdateVolunteerMainInfoRequest(
@@ -5,4 +7,8 @@ public record UpdateVolunteerMainInfoRequest(
     string Email,
     string Description,
     string PhoneNumber,
-    int ExperienceYears);
+    int ExperienceYears)
+{
+    public UpdateVolunteerMainInfoCommand ToCommand(Guid volunteerId) =>
+        new(volunteerId, FullName, Email, Description, PhoneNumber, ExperienceYears);
+}

@@ -9,11 +9,10 @@ public class UpdateVolunteerMainInfoHandler(
     ILogger<UpdateVolunteerMainInfoHandler> logger)
 {
     public async Task<UnitResult<Error>> HandleAsync(
-        Guid volunteerId,
         UpdateVolunteerMainInfoCommand command,
         CancellationToken cancellationToken = default)
     {
-        var volunteer = await volunteersRepository.GetByIdAsync(volunteerId, cancellationToken);
+        var volunteer = await volunteersRepository.GetByIdAsync(command.VolunteerId, cancellationToken);
         if (volunteer is null)
             return Error.NotFound("volunteer.notfound", "Volunteer not found");
 
@@ -35,7 +34,7 @@ public class UpdateVolunteerMainInfoHandler(
 
         logger.LogInformation(
             "Volunteer {VolunteerId} main info was updated successfully",
-            volunteerId);
+            command.VolunteerId);
 
         return UnitResult.Success<Error>();
     }

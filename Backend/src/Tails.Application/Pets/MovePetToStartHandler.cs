@@ -10,18 +10,17 @@ public class MovePetToStartHandler(
     ILogger<MovePetToStartHandler> logger)
 {
     public async Task<UnitResult<Error>> HandleAsync(
-        Guid volunteerId,
-        Guid petId,
+        MovePetToStartCommand command,
         CancellationToken cancellationToken = default)
     {
         var volunteer = await volunteersRepository.GetByIdWithPetsAsync(
-            volunteerId,
+            command.VolunteerId,
             cancellationToken: cancellationToken);
 
         if (volunteer is null)
             return Error.NotFound("volunteer.notfound", "Volunteer not found");
 
-        var moveResult = volunteer.MovePetToStart(petId);
+        var moveResult = volunteer.MovePetToStart(command.PetId);
         if (moveResult.IsFailure)
             return moveResult.Error;
 
@@ -29,8 +28,8 @@ public class MovePetToStartHandler(
 
         logger.LogInformation(
             "Pet {PetId} of volunteer {VolunteerId} was moved to the start",
-            petId,
-            volunteerId);
+            command.PetId,
+            command.VolunteerId);
 
         return UnitResult.Success<Error>();
     }

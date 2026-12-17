@@ -8,10 +8,12 @@ public class DeleteVolunteerHandler(
     IVolunteersRepository volunteersRepository,
     ILogger<DeleteVolunteerHandler> logger)
 {
-    public async Task<UnitResult<Error>> HandleAsync(Guid volunteerId, CancellationToken cancellationToken = default)
+    public async Task<UnitResult<Error>> HandleAsync(
+        DeleteVolunteerCommand command,
+        CancellationToken cancellationToken = default)
     {
         var volunteer = await volunteersRepository.GetByIdWithPetsAsync(
-            volunteerId,
+            command.VolunteerId,
             cancellationToken: cancellationToken);
         if (volunteer is null)
             return Error.NotFound("volunteer.notfound", "Volunteer not found");
@@ -24,7 +26,7 @@ public class DeleteVolunteerHandler(
 
         logger.LogInformation(
             "Volunteer {VolunteerId} was soft deleted successfully",
-            volunteerId);
+            command.VolunteerId);
 
         return UnitResult.Success<Error>();
     }

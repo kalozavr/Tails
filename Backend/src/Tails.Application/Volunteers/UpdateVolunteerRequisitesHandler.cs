@@ -9,16 +9,15 @@ public class UpdateVolunteerRequisitesHandler(
     ILogger<UpdateVolunteerRequisitesHandler> logger)
 {
     public async Task<UnitResult<Error>> HandleAsync(
-        Guid volunteerId,
-        IReadOnlyList<RequisiteItem> requisites,
+        UpdateVolunteerRequisitesCommand command,
         CancellationToken cancellationToken = default)
     {
-        var volunteer = await volunteersRepository.GetByIdAsync(volunteerId, cancellationToken);
+        var volunteer = await volunteersRepository.GetByIdAsync(command.VolunteerId, cancellationToken);
         if (volunteer is null)
             return Error.NotFound("volunteer.notfound", "Volunteer not found");
 
         var requisiteList = new List<Requisite>();
-        foreach (var item in requisites)
+        foreach (var item in command.Requisites)
         {
             var created = Requisite.Create(item.Name, item.Description);
             if (created.IsFailure)
@@ -35,7 +34,7 @@ public class UpdateVolunteerRequisitesHandler(
 
         logger.LogInformation(
             "Volunteer {VolunteerId} requisites were updated successfully",
-            volunteerId);
+            command.VolunteerId);
 
         return UnitResult.Success<Error>();
     }

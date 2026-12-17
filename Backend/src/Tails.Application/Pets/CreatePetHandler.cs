@@ -13,11 +13,12 @@ public class CreatePetHandler(
     ILogger<CreatePetHandler> logger)
 {
     public async Task<Result<Guid, Error>> HandleAsync(
-        Guid volunteerId,
         CreatePetCommand command,
         CancellationToken cancellationToken = default)
     {
-        var volunteer = await volunteersRepository.GetByIdWithPetsAsync(volunteerId, cancellationToken: cancellationToken);
+        var volunteer = await volunteersRepository.GetByIdWithPetsAsync(
+            command.VolunteerId,
+            cancellationToken: cancellationToken);
         if (volunteer is null)
             return Error.NotFound("volunteer.notfound", "Volunteer not found");
 
@@ -97,7 +98,7 @@ public class CreatePetHandler(
         logger.LogInformation(
             "Pet {PetId} was created for volunteer {VolunteerId}",
             pet.Id,
-            volunteerId);
+            command.VolunteerId);
 
         return pet.Id;
     }

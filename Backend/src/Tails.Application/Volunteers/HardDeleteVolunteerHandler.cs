@@ -8,10 +8,12 @@ public class HardDeleteVolunteerHandler(
     IVolunteersRepository volunteersRepository,
     ILogger<HardDeleteVolunteerHandler> logger)
 {
-    public async Task<UnitResult<Error>> HandleAsync(Guid volunteerId, CancellationToken cancellationToken = default)
+    public async Task<UnitResult<Error>> HandleAsync(
+        HardDeleteVolunteerCommand command,
+        CancellationToken cancellationToken = default)
     {
         var volunteer = await volunteersRepository.GetByIdWithPetsAsync(
-            volunteerId,
+            command.VolunteerId,
             includeDeleted: true,
             cancellationToken);
 
@@ -26,7 +28,7 @@ public class HardDeleteVolunteerHandler(
 
         logger.LogInformation(
             "Volunteer {VolunteerId} was hard deleted from the database",
-            volunteerId);
+            command.VolunteerId);
 
         return UnitResult.Success<Error>();
     }
